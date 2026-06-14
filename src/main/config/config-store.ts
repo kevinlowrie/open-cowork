@@ -112,6 +112,9 @@ export interface AppConfig {
   // UI theme preference
   theme: AppTheme;
 
+  // UI language preference
+  language: 'en' | 'zh';
+
   // Sandbox mode (WSL/Lima isolation)
   sandboxEnabled: boolean;
 
@@ -167,6 +170,7 @@ const DIRECT_READ_KEYS = new Set<keyof AppConfig>([
   'globalSkillsPath',
   'enableDevLogs',
   'theme',
+  'language',
   'sandboxEnabled',
   'memoryEnabled',
   'enableThinking',
@@ -216,9 +220,23 @@ const defaultProfiles: Record<ProviderProfileKey, ProviderProfile> = {
   },
 };
 
+let systemLanguage: 'en' | 'zh' = 'en';
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const electronApp = require('electron').app;
+  if (electronApp) {
+    const locale = electronApp.getLocale() || '';
+    if (locale.toLowerCase().startsWith('zh')) {
+      systemLanguage = 'zh';
+    }
+  }
+} catch {
+  // outside Electron
+}
+
 const defaultConfigSet: ApiConfigSet = {
   id: DEFAULT_CONFIG_SET_ID,
-  name: '默认方案',
+  name: systemLanguage === 'zh' ? '默认方案' : 'Default Set',
   isSystem: true,
   provider: 'openrouter',
   customProtocol: 'anthropic',
@@ -243,6 +261,7 @@ const defaultConfig: AppConfig = {
   globalSkillsPath: '',
   enableDevLogs: false,
   theme: 'light',
+  language: systemLanguage,
   sandboxEnabled: false,
   memoryEnabled: true,
   memoryRuntime: {
@@ -391,7 +410,8 @@ function normalizeMemoryModelRuntimeConfig(
 }
 
 function normalizeMemoryRuntimeConfig(raw: unknown): MemoryRuntimeConfig {
-  const value = typeof raw === 'object' && raw !== null ? (raw as Partial<MemoryRuntimeConfig>) : {};
+  const value =
+    typeof raw === 'object' && raw !== null ? (raw as Partial<MemoryRuntimeConfig>) : {};
   return {
     llm: normalizeMemoryModelRuntimeConfig(value.llm, defaultConfig.memoryRuntime.llm),
     embedding: normalizeMemoryModelRuntimeConfig(
@@ -424,7 +444,8 @@ function normalizeMemoryRuntimeConfig(raw: unknown): MemoryRuntimeConfig {
         ? value.evalArtifactsRoot
         : defaultConfig.memoryRuntime.evalArtifactsRoot,
     promptIterationRounds:
-      typeof value.promptIterationRounds === 'number' && Number.isFinite(value.promptIterationRounds)
+      typeof value.promptIterationRounds === 'number' &&
+      Number.isFinite(value.promptIterationRounds)
         ? Math.max(0, Math.min(10, Math.round(value.promptIterationRounds)))
         : defaultConfig.memoryRuntime.promptIterationRounds,
   };
@@ -856,7 +877,9 @@ export class ConfigStore {
 
       const normalizedSet = this.normalizeConfigSet(rawSet, {
         id: nextId,
-        name: toNonEmptyString(rawSet.name) || `方案 ${index + 1}`,
+        name:
+          toNonEmptyString(rawSet.name) ||
+          (systemLanguage === 'zh' ? `方案 ${index + 1}` : `Set ${index + 1}`),
         provider: legacy.provider,
         customProtocol: legacy.customProtocol,
         activeProfileKey: legacy.activeProfileKey,
@@ -972,6 +995,8 @@ export class ConfigStore {
           : defaultConfig.globalSkillsPath,
       enableDevLogs: toBoolean(raw.enableDevLogs, defaultConfig.enableDevLogs),
       theme: isAppTheme(raw.theme) ? raw.theme : defaultConfig.theme,
+      language:
+        raw.language === 'zh' || raw.language === 'en' ? raw.language : defaultConfig.language,
       sandboxEnabled: toBoolean(raw.sandboxEnabled, defaultConfig.sandboxEnabled),
       memoryEnabled: toBoolean(raw.memoryEnabled, defaultConfig.memoryEnabled),
       memoryRuntime: normalizeMemoryRuntimeConfig(raw.memoryRuntime),

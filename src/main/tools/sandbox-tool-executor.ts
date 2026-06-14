@@ -10,6 +10,7 @@ import * as path from 'path';
 import { glob } from 'glob';
 import { SandboxAdapter, getSandboxAdapter } from '../sandbox/sandbox-adapter';
 import { PathResolver } from '../sandbox/path-resolver';
+import { t } from '../utils/locale';
 // Logger imports removed - using sandbox adapter's internal logging
 import type { ToolResult, ExecutionContext, MountedPath } from '../../renderer/types';
 import { isUncPath } from '../../shared/local-file-path';
@@ -316,7 +317,12 @@ export class SandboxToolExecutor {
         error instanceof Error &&
         (error.name === 'AbortError' || error.name === 'TimeoutError')
       ) {
-        throw new Error('请求超时，请检查网络连接后重试');
+        throw new Error(
+          t(
+            'Request timed out. Check your network connection and try again.',
+            '请求超时，请检查网络连接后重试'
+          )
+        );
       }
       throw error;
     }
@@ -363,7 +369,12 @@ export class SandboxToolExecutor {
         error instanceof Error &&
         (error.name === 'AbortError' || error.name === 'TimeoutError')
       ) {
-        throw new Error('请求超时，请检查网络连接后重试');
+        throw new Error(
+          t(
+            'Request timed out. Check your network connection and try again.',
+            '请求超时，请检查网络连接后重试'
+          )
+        );
       }
       throw error;
     }

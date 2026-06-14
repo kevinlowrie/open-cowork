@@ -8,6 +8,7 @@ dist-wsl-agent/
 dist-lima-agent/
 dist-mcp/
 release/
+squashfs-root/
 
 # Bundled Node.js binaries
 resources/node/

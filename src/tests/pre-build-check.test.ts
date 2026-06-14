@@ -54,6 +54,15 @@ function populateWin32Artifacts(root: string): void {
   makeFile(path.join(root, 'dist-wsl-agent/index.js'));
 }
 
+function populateLinuxArtifacts(root: string): void {
+  makeFile(path.join(root, '.bundle-resources/mcp/gui-operate-server.js'));
+  makeFile(path.join(root, '.bundle-resources/mcp/software-dev-server-example.js'));
+  makeDir(path.join(root, 'dist-electron'));
+  makeDir(path.join(root, 'dist'));
+  makeDir(path.join(root, '.claude/skills'));
+  makeFile(path.join(root, 'resources/node/linux-x64/bin/node'));
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -92,6 +101,17 @@ describe('pre-build-check: runChecks', () => {
     expect(result.failed).toBe(0);
     expect(result.hasFatal).toBe(false);
     expect(result.passed).toBeGreaterThanOrEqual(7);
+  });
+
+  it('passes all FATAL checks on linux when required artifacts exist', () => {
+    populateLinuxArtifacts(tmpDir);
+
+    const result = runChecks(tmpDir, 'linux', 'x64');
+
+    expect(result.failed).toBe(0);
+    expect(result.hasFatal).toBe(false);
+    expect(result.warnings).toBe(1);
+    expect(result.passed).toBeGreaterThanOrEqual(6);
   });
 
   it('reports warnings for optional darwin resources that are missing', () => {
@@ -226,9 +246,24 @@ describe('pre-build-check: runChecks', () => {
     const result = runChecks(tmpDir, 'linux', 'x64');
 
     const linuxCheck = result.results.find(
-      (r: { relPath: string; severity: string }) => r.relPath === 'resources/node/linux-x64'
+      (r: { relPath: string; severity: string }) =>
+        r.relPath === 'resources/node/linux-x64/bin/node'
     );
     expect(linuxCheck).toBeDefined();
     expect(linuxCheck?.severity).toBe('fatal');
+  });
+
+  it('warns when the optional linux Python runtime is missing', () => {
+    populateLinuxArtifacts(tmpDir);
+
+    const result = runChecks(tmpDir, 'linux', 'x64');
+
+    const pythonCheck = result.results.find(
+      (r: { relPath: string; severity: string }) => r.relPath === 'resources/python/linux-x64'
+    );
+    expect(pythonCheck).toBeDefined();
+    expect(pythonCheck?.severity).toBe('warn');
+    expect(pythonCheck?.passed).toBe(false);
+    expect(result.hasFatal).toBe(false);
   });
 });

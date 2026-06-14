@@ -103,7 +103,13 @@ export function useIPC() {
       const isInitialConfigStatus = !store.hasSeenInitialConfigStatus;
       store.setIsConfigured(isConfigured);
       store.setAppConfig(config);
-      store.setSettings({ theme: config.theme || 'light' });
+      store.setSettings({
+        theme: config.theme || 'light',
+        language: config.language || 'en',
+      });
+      if (config.language && i18n.language !== config.language) {
+        i18n.changeLanguage(config.language);
+      }
       if (isInitialConfigStatus) {
         store.markInitialConfigStatusSeen();
       }

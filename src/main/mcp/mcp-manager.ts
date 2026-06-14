@@ -20,6 +20,7 @@ import { app, BrowserWindow } from 'electron';
 import path from 'path';
 import { log, logError, logWarn, logCtx, logCtxError, logTiming } from '../utils/logger';
 import { getDefaultShell } from '../utils/shell-resolver';
+import { t } from '../utils/locale';
 
 /**
  * MCP Server Configuration
@@ -210,11 +211,10 @@ export class MCPManager {
   private async checkNpxInPath(): Promise<void> {
     const bundledNode = this.getBundledNodePath();
     if (!bundledNode) {
-      const errorMessage =
-        'Bundled Node.js not found. Please reinstall the application.\n' +
-        '未找到内置的 Node.js。请重新安装应用。\n\n' +
-        'The application requires bundled Node.js to run MCP servers.\n' +
-        '应用需要内置的 Node.js 来运行 MCP 服务器。';
+      const errorMessage = t(
+        'Bundled Node.js not found. Please reinstall the application.\n\nThe application requires bundled Node.js to run MCP servers.',
+        '未找到内置的 Node.js。请重新安装应用。\n\n应用需要内置的 Node.js 来运行 MCP 服务器。'
+      );
 
       logError('[MCPManager] Bundled Node.js not found');
       throw new Error(errorMessage);
@@ -1116,7 +1116,12 @@ export class MCPManager {
         logError(`[MCPManager]   1. Chrome failed to start`);
         logError(`[MCPManager]   2. Another process is using port 9222`);
         logError(`[MCPManager]   3. Firewall blocking the port`);
-        throw new Error('Chrome 浏览器未就绪，无法执行此操作: debug port did not become ready');
+        throw new Error(
+          t(
+            'Chrome is not ready, so this operation cannot be performed: debug port did not become ready',
+            'Chrome 浏览器未就绪，无法执行此操作: debug port did not become ready'
+          )
+        );
       }
 
       log(`[MCPManager] ✓ Chrome debug port is now ready`);
@@ -1145,7 +1150,10 @@ export class MCPManager {
             logError(`[MCPManager] Last error code: ${ve.code}, message: ${ve.message}`);
             logError(`[MCPManager] The chrome-devtools-mcp server may not be working correctly`);
             throw new Error(
-              'Chrome 浏览器未就绪，无法执行此操作: MCP connection verification failed after 5 attempts'
+              t(
+                'Chrome is not ready, so this operation cannot be performed: MCP connection verification failed after 5 attempts',
+                'Chrome 浏览器未就绪，无法执行此操作: MCP connection verification failed after 5 attempts'
+              )
             );
           }
         }
@@ -1154,7 +1162,12 @@ export class MCPManager {
       logError(`[MCPManager] ❌ Failed to start Chrome with debugging`);
       const startErrMsg = startError instanceof Error ? startError.message : String(startError);
       logError(`[MCPManager] Error: ${startErrMsg}`);
-      throw new Error(`Chrome 浏览器未就绪，无法执行此操作: ${startErrMsg}`);
+      throw new Error(
+        t(
+          `Chrome is not ready, so this operation cannot be performed: ${startErrMsg}`,
+          `Chrome 浏览器未就绪，无法执行此操作: ${startErrMsg}`
+        )
+      );
     }
   }
 

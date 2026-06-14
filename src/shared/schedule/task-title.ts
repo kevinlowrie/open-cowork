@@ -1,7 +1,4 @@
-const SCHEDULE_TITLE_PREFIX = '[定时任务]';
-const EMPTY_TITLE_FALLBACK = '未命名任务';
 const DEFAULT_SUMMARY_MAX_LENGTH = 48;
-const PREFIX_PATTERN = /^\s*\[定时任务\]\s*/;
 
 function normalizeTitlePart(value: string): string {
   return value
@@ -11,16 +8,17 @@ function normalizeTitlePart(value: string): string {
 }
 
 function stripSchedulePrefix(value: string): string {
-  return value.replace(PREFIX_PATTERN, '').trim();
+  return value.replace(/^\s*\[(?:定时任务|Scheduled Task)\]\s*/, '').trim();
 }
 
 export function summarizeSchedulePrompt(
   prompt: string,
-  maxLength: number = DEFAULT_SUMMARY_MAX_LENGTH
+  maxLength: number = DEFAULT_SUMMARY_MAX_LENGTH,
+  language: 'en' | 'zh' = 'en'
 ): string {
   const normalizedPrompt = normalizeTitlePart(prompt);
   if (!normalizedPrompt) {
-    return EMPTY_TITLE_FALLBACK;
+    return language === 'zh' ? '未命名任务' : 'Untitled Task';
   }
   if (!Number.isFinite(maxLength) || maxLength <= 0) {
     return normalizedPrompt;
@@ -31,12 +29,22 @@ export function summarizeSchedulePrompt(
   return `${normalizedPrompt.slice(0, Math.max(1, maxLength - 3))}...`;
 }
 
-export function buildScheduledTaskTitle(titleOrSummary: string): string {
+export function buildScheduledTaskTitle(
+  titleOrSummary: string,
+  language: 'en' | 'zh' = 'en'
+): string {
   const normalized = normalizeTitlePart(stripSchedulePrefix(titleOrSummary));
-  const summary = normalized || EMPTY_TITLE_FALLBACK;
-  return `${SCHEDULE_TITLE_PREFIX} ${summary}`;
+  const summary = normalized || (language === 'zh' ? '未命名任务' : 'Untitled Task');
+  const prefix = language === 'zh' ? '[定时任务]' : '[Scheduled Task]';
+  return `${prefix} ${summary}`;
 }
 
-export function buildScheduledTaskFallbackTitle(prompt: string): string {
-  return buildScheduledTaskTitle(summarizeSchedulePrompt(prompt));
+export function buildScheduledTaskFallbackTitle(
+  prompt: string,
+  language: 'en' | 'zh' = 'en'
+): string {
+  return buildScheduledTaskTitle(
+    summarizeSchedulePrompt(prompt, DEFAULT_SUMMARY_MAX_LENGTH, language),
+    language
+  );
 }

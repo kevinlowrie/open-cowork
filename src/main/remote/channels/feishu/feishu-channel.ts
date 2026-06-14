@@ -8,6 +8,7 @@ import * as dns from 'dns';
 import { promisify } from 'util';
 import { ChannelBase, withRetry } from '../channel-base';
 import { log, logError, logWarn } from '../../../utils/logger';
+import { t } from '../../../utils/locale';
 import type {
   FeishuChannelConfig,
   RemoteMessage,
@@ -462,7 +463,7 @@ export class FeishuChannel extends ChannelBase {
           log('[Feishu] Unknown message type:', msgType);
           return {
             type: 'text',
-            text: `[不支持的消息类型: ${msgType}]`,
+            text: t(`[Unsupported message type: ${msgType}]`, `[不支持的消息类型: ${msgType}]`),
           };
       }
     } catch (error) {
@@ -653,7 +654,9 @@ export class FeishuChannel extends ChannelBase {
 
     // Limit length
     if (sanitized.length > 10000) {
-      sanitized = sanitized.substring(0, 10000) + '\n\n... (内容过长已截断)';
+      sanitized =
+        sanitized.substring(0, 10000) +
+        t('\n\n... (content truncated because it is too long)', '\n\n... (内容过长已截断)');
     }
 
     return sanitized;

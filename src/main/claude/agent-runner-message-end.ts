@@ -1,5 +1,6 @@
 import type { AssistantMessage, TextContent, ThinkingContent, ToolCall } from '@mariozechner/pi-ai';
 import { splitThinkTagBlocks } from './think-tag-parser';
+import { t } from '../utils/locale';
 
 type MessageEndContentBlock = TextContent | ThinkingContent | ToolCall;
 
@@ -20,31 +21,46 @@ interface ResolvedMessageEndPayload {
 export function toUserFacingErrorText(errorText: string): string {
   const lower = errorText.toLowerCase();
   if (lower.includes('first_response_timeout')) {
-    return '模型响应超时：长时间未收到上游返回，请稍后重试或检查当前模型/网关负载。';
+    return t(
+      'Model response timeout: No response received from upstream for a long time. Please try again later or check the current model/gateway load.',
+      '模型响应超时：长时间未收到上游返回，请稍后重试或检查当前模型/网关负载。'
+    );
   }
   if (lower.includes('empty_success_result')) {
-    return '模型返回了一个空的成功结果，当前模型或网关兼容性可能有问题，请重试或切换协议后再试。';
+    return t(
+      'The model returned an empty success result. There might be a compatibility issue with the current model or gateway. Please try again or switch protocols.',
+      '模型返回了一个空的成功结果，当前模型或网关兼容性可能有问题，请重试或切换协议后再试。'
+    );
   }
   if (
     /\b400\b/.test(errorText) ||
     lower.includes('bad request') ||
     lower.includes('invalid request')
   ) {
-    return `请求被上游拒绝（400），可能是模型/协议配置不兼容。请检查模型名称、协议设置和 API 端点。\n原始错误: ${errorText}`;
+    return t(
+      `Request rejected by upstream (400). This may be due to incompatible model/protocol configuration. Please check model name, protocol settings, and API endpoint.\nOriginal error: ${errorText}`,
+      `请求被上游拒绝（400），可能是模型/协议配置不兼容。请检查模型名称、协议设置和 API 端点。\n原始错误: ${errorText}`
+    );
   }
   if (
     /\b(401|403)\b/.test(errorText) ||
     lower.includes('unauthorized') ||
     lower.includes('forbidden')
   ) {
-    return `认证失败，请检查 API Key 是否正确、是否已过期或无权访问当前模型。\n原始错误: ${errorText}`;
+    return t(
+      `Authentication failed. Please check if the API Key is correct, expired, or unauthorized to access the current model.\nOriginal error: ${errorText}`,
+      `认证失败，请检查 API Key 是否正确、是否已过期或无权访问当前模型。\n原始错误: ${errorText}`
+    );
   }
   if (
     /\b429\b/.test(errorText) ||
     lower.includes('rate limit') ||
     lower.includes('too many requests')
   ) {
-    return `请求被限流（429），当前模型或 API 端点的调用频率已达上限，请稍后重试。\n原始错误: ${errorText}`;
+    return t(
+      `Request rate limited (429). The calling frequency of the current model or API endpoint has reached its limit. Please try again later.\nOriginal error: ${errorText}`,
+      `请求被限流（429），当前模型或 API 端点的调用频率已达上限，请稍后重试。\n原始错误: ${errorText}`
+    );
   }
   if (
     /\b(5\d{2})\b/.test(errorText) ||
@@ -53,7 +69,10 @@ export function toUserFacingErrorText(errorText: string): string {
     lower.includes('service unavailable') ||
     lower.includes('overloaded')
   ) {
-    return `上游服务异常，可能是模型服务过载或临时故障，SDK 将自动重试。\n原始错误: ${errorText}`;
+    return t(
+      `Upstream service error. The model service might be overloaded or temporarily unavailable. SDK will automatically retry.\nOriginal error: ${errorText}`,
+      `上游服务异常，可能是模型服务过载或临时故障，SDK 将自动重试。\n原始错误: ${errorText}`
+    );
   }
   if (
     lower.includes('terminated') ||
@@ -67,7 +86,10 @@ export function toUserFacingErrorText(errorText: string): string {
     lower.includes('upstream connect') ||
     lower.includes('retry delay')
   ) {
-    return `网络连接中断（${errorText}），可能是代理/网关不稳定，SDK 将自动重试。`;
+    return t(
+      `Network connection interrupted (${errorText}). The proxy/gateway might be unstable. SDK will automatically retry.`,
+      `网络连接中断（${errorText}），可能是代理/网关不稳定，SDK 将自动重试。`
+    );
   }
   return errorText;
 }

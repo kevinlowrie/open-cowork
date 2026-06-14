@@ -54,6 +54,7 @@ import { AgentRuntimeExtensionManager } from '../extensions/agent-runtime-extens
 import { configStore } from '../config/config-store';
 import { normalizeOpenAICompatibleBaseUrl } from '../config/auth-utils';
 import { resolveMessageEndPayload, toUserFacingErrorText } from './agent-runner-message-end';
+import { t } from '../utils/locale';
 import {
   applyPiModelRuntimeOverrides,
   buildSyntheticPiModel,
@@ -2280,8 +2281,14 @@ Tool routing:
                         type: 'text',
                         text: `**Error**: ${resolvedPayload.errorText}\n\n${
                           /\b4\d{2}\b/.test(resolvedPayload.errorText)
-                            ? '_请检查配置后重试。_'
-                            : '_Agent 正在自动重试，请稍候..._'
+                            ? t(
+                                '_Please check configuration and try again._',
+                                '_请检查配置后重试。_'
+                              )
+                            : t(
+                                '_Agent is automatically retrying, please wait..._',
+                                '_Agent 正在自动重试，请稍候..._'
+                              )
                         }`,
                       },
                     ],
@@ -2508,7 +2515,15 @@ Tool routing:
           id: uuidv4(),
           sessionId: session.id,
           role: 'assistant',
-          content: [{ type: 'text', text: '**请求超时**：长时间未收到响应，操作已中止。' }],
+          content: [
+            {
+              type: 'text',
+              text: t(
+                '**Request Timeout**: No response received for a long time. Operation aborted.',
+                '**请求超时**：长时间未收到响应，操作已中止。'
+              ),
+            },
+          ],
           timestamp: Date.now(),
         };
         this.sendMessage(session.id, errorMsg);
@@ -2531,7 +2546,15 @@ Tool routing:
             id: uuidv4(),
             sessionId: session.id,
             role: 'assistant',
-            content: [{ type: 'text', text: '**请求超时**：长时间未收到响应，操作已中止。' }],
+            content: [
+              {
+                type: 'text',
+                text: t(
+                  '**Request Timeout**: No response received for a long time. Operation aborted.',
+                  '**请求超时**：长时间未收到响应，操作已中止。'
+                ),
+              },
+            ],
             timestamp: Date.now(),
           };
           this.sendMessage(session.id, errorMsg);

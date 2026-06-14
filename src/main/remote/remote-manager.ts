@@ -13,6 +13,7 @@ import { SlackChannel } from './channels/slack';
 import { remoteConfigStore } from './remote-config-store';
 import { tunnelManager, TunnelStatus } from './tunnel-manager';
 import { buildRemoteSessionTitle } from './remote-title';
+import { t } from '../utils/locale';
 import type {
   GatewayStatus,
   GatewayConfig,
@@ -509,8 +510,7 @@ export class RemoteManager extends EventEmitter {
 
     log('[RemoteManager] Handling question request for remote session:', remoteSessionId);
 
-    // Build question message for Feishu
-    let messageText = '🤔 **需要你的回答**\n\n';
+    let messageText = `🤔 **${t('Your response is needed', '需要你的回答')}**\n\n`;
 
     questions.forEach((q, _qIdx) => {
       if (q.header) {
@@ -528,16 +528,16 @@ export class RemoteManager extends EventEmitter {
         });
         messageText += '\n';
         if (q.multiSelect) {
-          messageText += `*（可多选，用逗号分隔，如: 1,3）*\n\n`;
+          messageText += `*${t('Multiple selections allowed. Separate numbers with commas, for example: 1,3', '可多选，用逗号分隔，如: 1,3')}*\n\n`;
         } else {
-          messageText += `*（请回复选项数字，如: 1）*\n\n`;
+          messageText += `*${t('Reply with the option number, for example: 1', '请回复选项数字，如: 1')}*\n\n`;
         }
       } else {
-        messageText += `*（请直接回复你的答案）*\n\n`;
+        messageText += `*${t('Reply directly with your answer', '请直接回复你的答案')}*\n\n`;
       }
     });
 
-    messageText += `---\n*回复此消息来作答，或发送 "跳过" 跳过问题*`;
+    messageText += `---\n*${t('Reply to this message to answer, or send "skip" to skip the question', '回复此消息来作答，或发送 "跳过" 跳过问题')}*`;
 
     // Store pending interaction
     const interaction: RemoteInteraction = {
@@ -650,19 +650,22 @@ export class RemoteManager extends EventEmitter {
       if (safeTools.includes(toolName)) {
         log('[RemoteManager] Auto-approving safe tool:', toolName);
         // Send notification to user
-        await this.doSendToChannel(channelInfo, `🔧 自动执行: **${toolName}**`);
+        await this.doSendToChannel(
+          channelInfo,
+          `🔧 ${t('Auto-running', '自动执行')}: **${toolName}**`
+        );
         return { allow: true };
       }
     }
 
     // Build permission request message
-    let messageText = '⚠️ **需要你的授权**\n\n';
-    messageText += `工具: **${toolName}**\n\n`;
-    messageText += `参数:\n\`\`\`json\n${JSON.stringify(input, null, 2)}\n\`\`\`\n\n`;
+    let messageText = `⚠️ **${t('Authorization required', '需要你的授权')}**\n\n`;
+    messageText += `${t('Tool', '工具')}: **${toolName}**\n\n`;
+    messageText += `${t('Parameters', '参数')}:\n\`\`\`json\n${JSON.stringify(input, null, 2)}\n\`\`\`\n\n`;
     messageText += `---\n`;
-    messageText += `回复 "允许" 或 "y" 授权\n`;
-    messageText += `回复 "拒绝" 或 "n" 拒绝\n`;
-    messageText += `回复 "始终允许" 记住此授权`;
+    messageText += `${t('Reply "allow" or "y" to authorize', '回复 "允许" 或 "y" 授权')}\n`;
+    messageText += `${t('Reply "deny" or "n" to deny', '回复 "拒绝" 或 "n" 拒绝')}\n`;
+    messageText += `${t('Reply "always allow" to remember this authorization', '回复 "始终允许" 记住此授权')}`;
 
     // Store pending interaction
     const interaction: RemoteInteraction = {
@@ -704,12 +707,17 @@ export class RemoteManager extends EventEmitter {
         const lowerResponse = response.toLowerCase().trim();
         if (
           lowerResponse === '允许' ||
+          lowerResponse === 'allow' ||
           lowerResponse === 'y' ||
           lowerResponse === 'yes' ||
           lowerResponse === '是'
         ) {
           resolve({ allow: true });
-        } else if (lowerResponse === '始终允许' || lowerResponse === 'always') {
+        } else if (
+          lowerResponse === '始终允许' ||
+          lowerResponse === 'always' ||
+          lowerResponse === 'always allow'
+        ) {
           resolve({ allow: true, remember: true });
         } else {
           resolve({ allow: false });
@@ -1011,18 +1019,18 @@ export class RemoteManager extends EventEmitter {
     switch (status) {
       case 'running':
         emoji = '⏳';
-        statusText = `正在执行 **${toolName}**...`;
+        statusText = `${t('Running', '正在执行')} **${toolName}**...`;
         break;
       case 'completed':
         emoji = '✅';
-        statusText = `**${toolName}** 执行完成`;
+        statusText = `**${toolName}** ${t('completed', '执行完成')}`;
         if (output && output.length < 200) {
           statusText += `\n\`\`\`\n${output}\n\`\`\``;
         }
         break;
       case 'error':
         emoji = '❌';
-        statusText = `**${toolName}** 执行失败`;
+        statusText = `**${toolName}** ${t('failed', '执行失败')}`;
         if (output) {
           statusText += `: ${output.substring(0, 100)}`;
         }

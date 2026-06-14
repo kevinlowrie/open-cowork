@@ -34,6 +34,7 @@ import {
 } from './config/config-store';
 import { runConfigApiTest } from './config/config-test-routing';
 import { listOllamaModels } from './config/ollama-api';
+import { t } from './utils/locale';
 import { mcpConfigStore } from './mcp/mcp-config-store';
 import { getSandboxAdapter, shutdownSandbox } from './sandbox/sandbox-adapter';
 import { SandboxSync } from './sandbox/sandbox-sync';
@@ -834,9 +835,7 @@ app
 
     pluginRuntimeService = new PluginRuntimeService(new PluginCatalogService());
     memoryService = new MemoryService(db);
-    const extensionManager = new AgentRuntimeExtensionManager([
-      new MemoryExtension(memoryService),
-    ]);
+    const extensionManager = new AgentRuntimeExtensionManager([new MemoryExtension(memoryService)]);
 
     // Initialize session manager before creating an interactive window.
     // This avoids session.start racing the startup path and hitting a null manager.
@@ -1007,7 +1006,13 @@ app
   .catch((error) => {
     logError('[App] Startup failed:', error);
     const message = error instanceof Error ? error.message : 'Unknown startup error';
-    dialog.showErrorBox('Open Cowork 启动失败', `${message}\n\n请查看日志获取更多信息。`);
+    dialog.showErrorBox(
+      t('Open Cowork failed to start', 'Open Cowork 启动失败'),
+      t(
+        `${message}\n\nPlease check the logs for more information.`,
+        `${message}\n\n请查看日志获取更多信息。`
+      )
+    );
     app.quit();
   });
 
@@ -1470,7 +1475,10 @@ ipcMain.handle('config.save', async (_event, newConfig: Partial<AppConfig>) => {
       ? {
           ...newConfig.memoryRuntime,
           llm: newConfig.memoryRuntime.llm
-            ? { ...newConfig.memoryRuntime.llm, apiKey: newConfig.memoryRuntime.llm.apiKey ? '***' : '' }
+            ? {
+                ...newConfig.memoryRuntime.llm,
+                apiKey: newConfig.memoryRuntime.llm.apiKey ? '***' : '',
+              }
             : undefined,
           embedding: newConfig.memoryRuntime.embedding
             ? {
@@ -2662,7 +2670,10 @@ async function handleClientEvent(event: ClientEvent): Promise<unknown> {
     sendToRenderer({
       type: 'error',
       payload: {
-        message: '当前方案未配置可用凭证，请先在 API 设置中完成配置',
+        message: t(
+          'The active configuration set has no valid credentials. Please configure them in API settings.',
+          '当前方案未配置可用凭证，请先在 API 设置中完成配置'
+        ),
         code: 'CONFIG_REQUIRED_ACTIVE_SET',
         action: 'open_api_settings',
       },
@@ -2768,7 +2779,8 @@ async function handleClientEvent(event: ClientEvent): Promise<unknown> {
       return { success: false, path: '', error: 'User cancelled' };
     }
 
-    case 'settings.update':
+    case 'settings.update': {
+      let hasChanges = false;
       if (
         event.payload.theme === 'dark' ||
         event.payload.theme === 'light' ||
@@ -2781,6 +2793,13 @@ async function handleClientEvent(event: ClientEvent): Promise<unknown> {
           const effectiveTheme = resolveEffectiveTheme(nextTheme);
           mainWindow.setBackgroundColor(effectiveTheme === 'dark' ? DARK_BG : LIGHT_BG);
         }
+        hasChanges = true;
+      }
+      if (event.payload.language === 'en' || event.payload.language === 'zh') {
+        configStore.update({ language: event.payload.language });
+        hasChanges = true;
+      }
+      if (hasChanges) {
         sendToRenderer({
           type: 'config.status',
           payload: {
@@ -2790,6 +2809,7 @@ async function handleClientEvent(event: ClientEvent): Promise<unknown> {
         });
       }
       return null;
+    }
 
     default:
       logWarn('Unknown event type:', event);

@@ -8,6 +8,7 @@ import { EventEmitter } from 'events';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer, Server as HttpServer, IncomingMessage, ServerResponse } from 'http';
 import { log, logError, logWarn } from '../utils/logger';
+import { t } from '../utils/locale';
 import type {
   GatewayConfig,
   GatewayStatus,
@@ -269,7 +270,10 @@ export class RemoteGateway extends EventEmitter {
           channelId: message.channelId,
           content: {
             type: 'text',
-            text: '⚠️ 您没有权限使用此机器人。请联系管理员获取访问权限。',
+            text: t(
+              '⚠️ You do not have permission to use this bot. Contact an administrator for access.',
+              '⚠️ 您没有权限使用此机器人。请联系管理员获取访问权限。'
+            ),
           },
           replyTo: message.id,
         });
@@ -410,7 +414,10 @@ export class RemoteGateway extends EventEmitter {
           channelId: message.channelId,
           content: {
             type: 'text',
-            text: '✅ 配对成功！您现在可以开始使用机器人了。',
+            text: t(
+              '✅ Pairing succeeded. You can start using the bot now.',
+              '✅ 配对成功！您现在可以开始使用机器人了。'
+            ),
           },
           replyTo: message.id,
         });
@@ -429,7 +436,10 @@ export class RemoteGateway extends EventEmitter {
           channelId: message.channelId,
           content: {
             type: 'text',
-            text: `请输入配对码进行验证。\n\n您的配对码是: **${existing.code}**\n\n请将此配对码发送给管理员进行确认，或直接回复配对码完成配对。`,
+            text: t(
+              `Enter the pairing code to verify your access.\n\nYour pairing code is: **${existing.code}**\n\nSend this code to an administrator for approval, or reply with the code to complete pairing.`,
+              `请输入配对码进行验证。\n\n您的配对码是: **${existing.code}**\n\n请将此配对码发送给管理员进行确认，或直接回复配对码完成配对。`
+            ),
           },
           replyTo: message.id,
         });
@@ -455,7 +465,10 @@ export class RemoteGateway extends EventEmitter {
       channelId: message.channelId,
       content: {
         type: 'text',
-        text: `👋 您好！首次使用需要进行配对验证。\n\n您的配对码是: **${code}**\n\n请将此配对码发送给管理员进行确认。配对码有效期10分钟。`,
+        text: t(
+          `👋 Hello. First-time use requires pairing verification.\n\nYour pairing code is: **${code}**\n\nSend this code to an administrator for approval. The pairing code is valid for 10 minutes.`,
+          `👋 您好！首次使用需要进行配对验证。\n\n您的配对码是: **${code}**\n\n请将此配对码发送给管理员进行确认。配对码有效期10分钟。`
+        ),
       },
       replyTo: message.id,
     });

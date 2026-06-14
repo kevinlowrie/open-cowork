@@ -5,9 +5,16 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import enTranslations from './locales/en.json';
 import zhTranslations from './locales/zh.json';
 
+const SUPPORTED = ['en', 'zh'];
+const LNG_KEY = 'i18nextLng';
+const stored = localStorage.getItem(LNG_KEY);
+if (!stored || !SUPPORTED.includes(stored)) {
+  localStorage.setItem(LNG_KEY, 'en');
+}
+
 i18n
-  .use(LanguageDetector) // 自动检测浏览器语言
-  .use(initReactI18next) // 初始化 react-i18next
+  .use(LanguageDetector)
+  .use(initReactI18next)
   .init({
     resources: {
       en: {
@@ -25,9 +32,9 @@ i18n
     pluralSeparator: '_', // 复数分隔符
     contextSeparator: '_', // 上下文分隔符
     detection: {
-      order: ['localStorage', 'navigator'], // 先检查 localStorage，再检查浏览器语言
-      caches: ['localStorage'], // 将语言选择保存到 localStorage
-      lookupLocalStorage: 'i18nextLng', // localStorage key
+      order: ['localStorage'], // only use explicit user preference; fallbackLng handles default
+      caches: ['localStorage'],
+      lookupLocalStorage: 'i18nextLng',
     },
   });
 
