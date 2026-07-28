@@ -71,8 +71,8 @@
     "@larksuiteoapi/node-sdk": "^1.59.0",
     "@mariozechner/pi-ai": "^0.60.0",
     "@mariozechner/pi-coding-agent": "^0.60.0",
-    "@modelcontextprotocol/sdk": "^1.26.0",
-    "@slack/bolt": "4.7.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@slack/bolt": "4.7.3",
     "@slack/web-api": "7.15.1",
     "archiver": "^7.0.1",
     "better-sqlite3": "^12.8.0",
@@ -131,8 +131,8 @@
     "vitest": "^4.1.0"
   },
   "overrides": {
-    "fast-xml-parser": "^5.5.6",
-    "tar": "^7.5.11"
+    "fast-xml-parser": "^5.7.0",
+    "tar": "^7.5.19"
   },
   "author": "Open Cowork Team",
   "license": "MIT",
